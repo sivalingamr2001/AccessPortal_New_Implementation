@@ -1,5 +1,4 @@
-﻿using global::Server.Interfaces;
-﻿using global::Server.Interfaces;
+﻿﻿using global::Server.Interfaces;
 using global::Server.Models;
 using global::Server.Utilities;
 using System.Data;
@@ -168,7 +167,6 @@ public sealed class AccessManagementService : IAccessManagementService
             // 2. Create all items
             foreach (var item in items)
             {
-                await _executor.ExecuteAsync(Queries.InsertAccessItem, new
                 var itemId = await _executor.InsertAsync<int>(Queries.InsertAccessItem, new
                 {
                     AccessRequestId = requestId,
@@ -185,7 +183,7 @@ public sealed class AccessManagementService : IAccessManagementService
                 {
                     AccessRequestId = requestId,
                     AccessItemId = itemId,
-                    ApproverId = requestDto.CurrentApproverId,   // pending approver
+                    ApproverId = requestDto.CurrentApproverId ?? 0,   // pending approver. Default to 0 if null.
                     ApprovalStatus = 0,                          // 0 = Pending
                     ApprovalLevel = "HOD",
                     Comments = string.Empty,                     // column is NOT NULL
@@ -201,11 +199,11 @@ public sealed class AccessManagementService : IAccessManagementService
                 AccessApprovalId = (int?)null,
                 EventType = "RequestCreated",
                 Message = $"Access request created with {items.Count()} items",
-                RecipientUserId = requestDto.ReqTo,
-                RecipientName = (string?)null,
+                RecipientUserId = int.TryParse(requestDto.ReqTo, out var recipientId) ? recipientId : 0,
+                RecipientName = "HOD", // A more specific name would require another lookup
                 RecipientRole = "HOD",
                 ActorUserId = requestDto.UserId,
-                TicketNumber = (string?)null,
+                TicketNumber = requestDto.ITSRNo,
                 CreatedBy = requestDto.CreatedBy
             }, transaction: tx, cancellationToken: ct);
 

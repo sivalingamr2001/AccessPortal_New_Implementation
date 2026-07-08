@@ -61,6 +61,16 @@ public record CreateAuditDto(
     string CreatedBy
 );
 
+public record CreateAccessApprovalDto(
+    int AccessRequestId,
+    int AccessItemId,
+    int ApproverId,
+    int ApprovalStatus,
+    string ApprovalLevel,
+    string Comments,
+    string CreatedBy
+);
+
 public record PagedRequestDto(int PageNumber = 1, int PageSize = 20);
 
 // ── Response DTOs ───────────────────────────────────────────────────────
@@ -145,3 +155,5 @@ public record PagedResponseDto<T>(
     int PageSize,
     int TotalPages
 );
+
+public record ModifiedByRequest(string ModifiedBy);

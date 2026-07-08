@@ -1,5 +1,4 @@
-﻿using global::Server.Interfaces;
-﻿using global::Server.Interfaces;
+﻿﻿using global::Server.Interfaces;
 using global::Server.Models;
 using Microsoft.AspNetCore.Mvc;
 
@@ -323,16 +322,4 @@ public class AccessManagementController : ControllerBase
 public record CreateAccessRequestWithItemsRequest(
     CreateAccessRequestDto Request,
     List<CreateAccessItemDto> Items
-);
-
-public record ModifiedByRequest(string ModifiedBy);
-
-public record CreateAccessApprovalDto(
-    int AccessRequestId,
-    int AccessItemId,
-    int ApproverId,
-    int ApprovalStatus,
-    string ApprovalLevel,
-    string Comments,
-    string CreatedBy
 );
