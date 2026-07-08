@@ -70,7 +70,7 @@ public static class Queries
             ai.IsActive
         FROM dev.jan_access_requests ar 
         INNER JOIN dev.jan_access_items ai ON ar.Id = ai.AccessRequestId 
-        INNER JOIN dev.jan_access_approvals aa ON ar.Id = aa.AccessRequestId AND ai.Id = aa.AccessItemId
+        LEFT JOIN dev.jan_access_approvals aa ON ar.Id = aa.AccessRequestId AND ai.Id = aa.AccessItemId
         LEFT JOIN dev.cmplusers hod ON ar.ReqTo = CAST(hod.CMPL_USER_ID AS CHAR) COLLATE utf8mb4_0900_ai_ci
         WHERE ai.IsActive = 1;";
 
@@ -174,7 +174,7 @@ public static class Queries
             ai.IsActive
         FROM dev.jan_access_requests ar 
         INNER JOIN dev.jan_access_items ai ON ar.Id = ai.AccessRequestId 
-        INNER JOIN dev.jan_access_approvals aa ON ar.Id = aa.AccessRequestId AND ai.Id = aa.AccessItemId
+        LEFT JOIN dev.jan_access_approvals aa ON ar.Id = aa.AccessRequestId AND ai.Id = aa.AccessItemId
         LEFT JOIN dev.cmplusers hod ON ar.ReqTo = CAST(hod.CMPL_USER_ID AS CHAR) COLLATE utf8mb4_0900_ai_ci
         WHERE ai.IsActive = 1 AND ar.Id = @RequestId;";
 
@@ -274,6 +274,18 @@ public static class Queries
             (AccessRequestId, AccessItemId, AccessApprovalId, EventType, Message, RecipientUserId, RecipientName, RecipientRole, IsRead, ActorUserId, TicketNumber, CreatedBy, CreatedOn, IsActive)
         VALUES 
             (@AccessRequestId, @AccessItemId, @AccessApprovalId, @EventType, @Message, @RecipientUserId, @RecipientName, @RecipientRole, 0, @ActorUserId, @TicketNumber, @CreatedBy, NOW(), 1);";
+
+    /// <summary>
+    /// Insert a new approval record for an access item.
+    /// Parameters: @AccessRequestId, @AccessItemId, @ApproverId, @ApprovalStatus, @ApprovalLevel, @Comments, @CreatedBy
+    /// </summary>
+    public const string InsertAccessApproval = @"
+        INSERT INTO dev.jan_access_approvals
+            (AccessRequestId, AccessItemId, ApproverId, ApprovalStatus, ApprovalLevel, Comments, CreatedBy, CreatedOn, IsActive)
+        VALUES
+            (@AccessRequestId, @AccessItemId, @ApproverId, @ApprovalStatus, @ApprovalLevel, @Comments, @CreatedBy, NOW(), 1);
+        SELECT LAST_INSERT_ID();";
+
 
     // ═══════════════════════════════════════════════════════════════════════
     //  UPDATE QUERIES

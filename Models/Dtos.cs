@@ -1,38 +1,38 @@
-﻿namespace Server.Models;
+﻿﻿namespace Server.Models;
 
 public record CreateAccessRequestDto(
-    string UserId,
+    int UserId,
     string ReqTo,
     bool IsAgreed,
     string? ITSRNo,
-    string CurrentStatus,
-    string? CurrentApproverId,
+    int CurrentStatus,
+    int? CurrentApproverId,
     string CreatedBy
 );
 
 public record CreateAccessItemDto(
     int AccessRequestId,
     string TicketNumber,
-    string Status,
+    int Status,
     string FolderPath,
-    string AccessType,
-    string? ConfirmAccessType,
-    string? Reason,
+    int AccessType,
+    int ConfirmAccessType,
+    string Reason,
     string CreatedBy
 );
 
 public record UpdateAccessRequestStatusDto(
     int Id,
-    string CurrentStatus,
-    string? CurrentApproverId,
+    int CurrentStatus,
+    int? CurrentApproverId,
     string ModifiedBy
 );
 
 public record UpdateAccessItemStatusDto(
     int Id,
-    string Status,
-    string? HodApproverId,
-    string? ItApproverId,
+    int Status,
+    int? HodApproverId,
+    int? ItApproverId,
     DateTime? ApprovedAtUtc,
     DateTime? ExpiresAtUtc,
     string? RejectionReason,
@@ -41,9 +41,9 @@ public record UpdateAccessItemStatusDto(
 
 public record UpdateAccessApprovalDto(
     int Id,
-    string ApprovalStatus,
+    int ApprovalStatus,
     string ApprovalLevel,
-    string? Comments,
+    string Comments,
     string ModifiedBy
 );
 
@@ -52,11 +52,11 @@ public record CreateAuditDto(
     int? AccessItemId,
     int? AccessApprovalId,
     string EventType,
-    string? Message,
-    string? RecipientUserId,
-    string? RecipientName,
-    string? RecipientRole,
-    string? ActorUserId,
+    string Message,
+    int RecipientUserId,
+    string RecipientName,
+    string RecipientRole,
+    int? ActorUserId,
     string? TicketNumber,
     string CreatedBy
 );

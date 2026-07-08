@@ -1,4 +1,5 @@
 ﻿using global::Server.Interfaces;
+﻿using global::Server.Interfaces;
 using global::Server.Models;
 using Microsoft.AspNetCore.Mvc;
 
@@ -154,6 +155,20 @@ public class AccessManagementController : ControllerBase
     }
 
     /// <summary>
+    /// Create a new approval record.
+    /// </summary>
+    [HttpPost("approvals")]
+    [ProducesResponseType(typeof(int), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> CreateApproval([FromBody] CreateAccessApprovalDto dto, CancellationToken ct)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+        var id = await _service.CreateAccessApprovalAsync(dto, ct);
+        return Created("", new { Id = id, Message = "Approval created." });
+    }
+
+    /// <summary>
     /// Create an audit log entry.
     /// </summary>
     [HttpPost("audits")]
@@ -247,11 +262,11 @@ public class AccessManagementController : ControllerBase
     [HttpPut("audits/{auditId:int}/read")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> MarkAuditAsRead(int auditId, [FromBody] string modifiedBy, CancellationToken ct)
+    public async Task<IActionResult> MarkAuditAsRead(int auditId, [FromBody] ModifiedByRequest body, CancellationToken ct)
     {
         try
         {
-            await _service.MarkAuditAsReadAsync(auditId, modifiedBy, ct);
+            await _service.MarkAuditAsReadAsync(auditId, body.ModifiedBy, ct);
             return NoContent();
         }
         catch (InvalidOperationException ex)
@@ -270,11 +285,11 @@ public class AccessManagementController : ControllerBase
     [HttpDelete("items/{itemId:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> SoftDeleteItem(int itemId, [FromBody] string modifiedBy, CancellationToken ct)
+    public async Task<IActionResult> SoftDeleteItem(int itemId, [FromBody] ModifiedByRequest body, CancellationToken ct)
     {
         try
         {
-            await _service.SoftDeleteAccessItemAsync(itemId, modifiedBy, ct);
+            await _service.SoftDeleteAccessItemAsync(itemId, body.ModifiedBy, ct);
             return NoContent();
         }
         catch (InvalidOperationException ex)
@@ -289,11 +304,11 @@ public class AccessManagementController : ControllerBase
     [HttpDelete("requests/{requestId:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> SoftDeleteRequest(int requestId, [FromBody] string modifiedBy, CancellationToken ct)
+    public async Task<IActionResult> SoftDeleteRequest(int requestId, [FromBody] ModifiedByRequest body, CancellationToken ct)
     {
         try
         {
-            await _service.SoftDeleteAccessRequestAsync(requestId, modifiedBy, ct);
+            await _service.SoftDeleteAccessRequestAsync(requestId, body.ModifiedBy, ct);
             return NoContent();
         }
         catch (InvalidOperationException ex)
@@ -308,4 +323,16 @@ public class AccessManagementController : ControllerBase
 public record CreateAccessRequestWithItemsRequest(
     CreateAccessRequestDto Request,
     List<CreateAccessItemDto> Items
+);
+
+public record ModifiedByRequest(string ModifiedBy);
+
+public record CreateAccessApprovalDto(
+    int AccessRequestId,
+    int AccessItemId,
+    int ApproverId,
+    int ApprovalStatus,
+    string ApprovalLevel,
+    string Comments,
+    string CreatedBy
 );

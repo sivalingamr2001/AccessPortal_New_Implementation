@@ -1,4 +1,5 @@
 ﻿using global::Server.Interfaces;
+﻿using global::Server.Interfaces;
 using global::Server.Models;
 using global::Server.Utilities;
 using System.Data;
@@ -125,6 +126,23 @@ public sealed class AccessManagementService : IAccessManagementService
         return id;
     }
 
+    public async Task<int> CreateAccessApprovalAsync(CreateAccessApprovalDto dto, CancellationToken ct = default)
+    {
+        _logger.LogInformation("Creating approval for ItemId: {ItemId}", dto.AccessItemId);
+
+        return await _executor.InsertAsync<int>(Queries.InsertAccessApproval, new
+        {
+            dto.AccessRequestId,
+            dto.AccessItemId,
+            dto.ApproverId,
+            dto.ApprovalStatus,
+            dto.ApprovalLevel,
+            dto.Comments,
+            dto.CreatedBy
+        }, cancellationToken: ct);
+    }
+
+
     public async Task<int> CreateAccessRequestWithItemsAsync(
         CreateAccessRequestDto requestDto,
         IEnumerable<CreateAccessItemDto> items,
@@ -151,6 +169,7 @@ public sealed class AccessManagementService : IAccessManagementService
             foreach (var item in items)
             {
                 await _executor.ExecuteAsync(Queries.InsertAccessItem, new
+                var itemId = await _executor.InsertAsync<int>(Queries.InsertAccessItem, new
                 {
                     AccessRequestId = requestId,
                     item.TicketNumber,
@@ -159,6 +178,17 @@ public sealed class AccessManagementService : IAccessManagementService
                     item.AccessType,
                     item.ConfirmAccessType,
                     item.Reason,
+                    item.CreatedBy
+                }, transaction: tx, cancellationToken: ct);
+
+                await _executor.ExecuteAsync(Queries.InsertAccessApproval, new
+                {
+                    AccessRequestId = requestId,
+                    AccessItemId = itemId,
+                    ApproverId = requestDto.CurrentApproverId,   // pending approver
+                    ApprovalStatus = 0,                          // 0 = Pending
+                    ApprovalLevel = "HOD",
+                    Comments = string.Empty,                     // column is NOT NULL
                     item.CreatedBy
                 }, transaction: tx, cancellationToken: ct);
             }
@@ -315,10 +345,10 @@ public sealed class AccessManagementService : IAccessManagementService
                 AccessApprovalId = (int?)null,
                 EventType = "RequestSoftDeleted",
                 Message = $"Access request {requestId} soft-deleted",
-                RecipientUserId = (string?)null,
-                RecipientName = (string?)null,
-                RecipientRole = (string?)null,
-                ActorUserId = modifiedBy,
+                RecipientUserId = 0, // System-generated audit
+                RecipientName = "System",
+                RecipientRole = "System",
+                ActorUserId = (int?)null, // modifiedBy is a string, ActorUserId is int. Can't be mapped directly.
                 TicketNumber = (string?)null,
                 CreatedBy = modifiedBy
             }, transaction: tx, cancellationToken: ct);

@@ -18,10 +18,10 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.2.3" />
   </ItemGroup>
 
-  <ItemGroup>
+  <!-- <ItemGroup>
     <Reference Include="ConnectionDll">
       <HintPath>..\..\DataEngine\DataEngine.API\ExternalSource\ConnectionDll.dll</HintPath>
     </Reference>
-  </ItemGroup>
+  </ItemGroup> -->
 
 </Project>

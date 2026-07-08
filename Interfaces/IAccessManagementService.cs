@@ -31,6 +31,8 @@ public interface IAccessManagementService
 
     Task<int> CreateAccessItemAsync(CreateAccessItemDto dto, CancellationToken ct = default);
 
+    Task<int> CreateAccessApprovalAsync(CreateAccessApprovalDto dto, CancellationToken ct = default);
+
     Task CreateAuditAsync(CreateAuditDto dto, CancellationToken ct = default);
 
     // ── UPDATE ──────────────────────────────────────────────────────────────
