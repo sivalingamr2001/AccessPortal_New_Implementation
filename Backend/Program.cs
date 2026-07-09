@@ -3,6 +3,7 @@ using Server;
 using Server.Interfaces;
 using Server.Services;
 using Server.Utilities;
+using Scalar.AspNetCore; // 1. Add the Scalar namespace
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,16 +18,13 @@ builder.Host.UseSerilog((context, services, loggerConfiguration) =>
 
 builder.Services.AddDynamicDapper(builder.Configuration);
 
-// builder.Services.AddScoped<OracleService>();
-
 builder.Services.AddScoped<IDynamicQueryExecutor, DynamicQueryExecutor>();
-
 builder.Services.AddScoped<IAccessManagementService, AccessManagementService>();
 
 builder.Services.AddControllers();
 
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+// 2. Keep or add OpenApi support (Scalar reads the OpenAPI spec JSON)
+builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
@@ -47,7 +45,6 @@ app.UseExceptionHandler(errorApp =>
         {
             status = StatusCodes.Status400BadRequest;
             message = "A database error occurred. Please check your input.";
-            // You can add more specific cases based on mySqlEx.Number
         }
         else if (exception is InvalidOperationException)
         {
@@ -61,10 +58,11 @@ app.UseExceptionHandler(errorApp =>
     });
 });
 
+// 3. Configure Scalar instead of Swagger UI
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    app.MapOpenApi(); // Exposes the openapi.json endpoint
+    app.MapScalarApiReference(); // Accessible at /scalar/v1 by default
 }
 
 app.UseSerilogRequestLogging();
